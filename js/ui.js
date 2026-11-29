@@ -95,7 +95,7 @@ var Store = (function () {
 
   // GASからは [id, まとまり, 分野, お題, 形, 印, ノートあり, 先に読みたい, ひとこと, 深掘りメモあり] の並びで届く
   function toTopic(a) {
-    return { id: a[0], g: a[1], f: a[2], title: a[3], kata: a[4], mark: a[5] || '', has: !!a[6], saki: !!a[7], hito: a[8] || '', memo: !!a[9] };
+    return { id: a[0], g: a[1], f: a[2], title: a[3], kata: a[4], mark: a[5] || '', has: !!a[6], saki: !!a[7], hito: a[8] || '', memo: !!a[9], fuka: !!a[10] };
   }
 
   function rebuild() {
