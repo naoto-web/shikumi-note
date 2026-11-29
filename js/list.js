@@ -13,19 +13,27 @@ var List = (function () {
       (t.saki && !t.has ? '<span class="saki">⏫先に</span>' : '') + '</button>';
   }
 
+  // 読んだ数／全部の数。自分のメモがあれば「📝3」を足す（メモだけのテーマは📝だけ）
+  function cnt(c, memoN) {
+    return (memoN ? '📝' + memoN + (c.total ? '・' : '') : '') + (c.total ? c.read + '／' + c.total : '');
+  }
+
   function renderTree() {
-    return '<button class="gloss-entry" data-gloss><span>🔤 用語集</span><span class="cnt">' + Store.terms.length + '語 ›</span></button>' + Store.groups.map(function (g) {
+    var wait = Memo.waiting();
+    return '<button class="gloss-entry" data-box><span>📥 メモ箱</span><span class="cnt">' + Store.memos.length + '件' + (wait ? '（整理前 ' + wait + '）' : '') + ' ›</span></button>' +
+      '<button class="gloss-entry" data-gloss><span>🔤 用語集</span><span class="cnt">' + Store.terms.length + '語 ›</span></button>' + Store.groups.map(function (g) {
       var all = [];
-      g.fields.forEach(function (f) { all = all.concat(f.topics); });
+      var gm = 0;
+      g.fields.forEach(function (f) { all = all.concat(f.topics); gm += f.memoN || 0; });
       var c = Store.count(all);
       var isOpen = openGroup === g.name;
-      var h = '<div class="group"><button class="row" data-group="' + UI.esc(g.name) + '"><span class="arrow">' + (isOpen ? '▼' : '▶') + '</span><span class="name">' + UI.esc(g.name) + '</span><span class="cnt">' + c.read + '／' + c.total + '</span></button>';
+      var h = '<div class="group"><button class="row" data-group="' + UI.esc(g.name) + '"><span class="arrow">' + (isOpen ? '▼' : '▶') + '</span><span class="name">' + UI.esc(g.name) + '</span><span class="cnt">' + cnt(c, gm) + '</span></button>';
       if (isOpen) {
         h += g.fields.map(function (f) {
           var fc = Store.count(f.topics);
           var fo = openField === f.name;
           var off = Store.settings.off.indexOf(f.name) >= 0;
-          var fh = '<div class="field"><button class="row" data-field="' + UI.esc(f.name) + '"><span class="arrow">›</span><span class="name">' + UI.esc(f.name) + (off ? '（オフ）' : '') + '</span><span class="cnt">' + fc.read + '／' + fc.total + '</span></button>';
+          var fh = '<div class="field"><button class="row" data-field="' + UI.esc(f.name) + '"><span class="arrow">›</span><span class="name">' + UI.esc(f.name) + (off ? '（オフ）' : '') + '</span><span class="cnt">' + cnt(fc, f.memoN) + '</span></button>';
           if (fo) {
             fh += f.topics.map(function (t) { return topicRow(t); }).join('');
             fh += '<div class="addrow"><button class="btn sub small" data-add="' + UI.esc(f.name) + '">＋ この分野にお題を足す</button></div>';
@@ -49,6 +57,15 @@ var List = (function () {
       var t = Store.byId[h.id];
       if (!t || seen[h.id] || h.where !== 'ノート') return;
       rows.push(topicRow(t, h.snippet || ''));
+    });
+    // 📝自分のメモの中も探す
+    Store.memos.forEach(function (m) {
+      if (rows.length >= 80) return;
+      var text = (m.text + ' ' + m.title + ' ' + m.hosoku);
+      var at = text.toLowerCase().indexOf(low);
+      if (at < 0) return;
+      rows.push('<button class="row topic hit" data-memo-show="' + UI.esc(m.id) + '"><span class="ic">📝</span><span class="name">' + UI.esc((m.text || m.title).substring(0, 40)) +
+        '<span class="snip">' + UI.esc(m.done ? m.f : 'メモ箱（整理前）') + '｜…' + UI.esc(text.substring(Math.max(0, at - 20), at + 40)) + '…</span></span></button>');
     });
     if (!rows.length) return '<div class="empty"><b>見つかりません</b>「' + UI.esc(q) + '」</div>';
     return '<div class="info">' + rows.length + '件</div><div class="group">' + rows.join('') + '</div>';
@@ -85,6 +102,8 @@ var List = (function () {
     var el = e.target.closest('button');
     if (!el) return;
     if (el.hasAttribute('data-gloss')) { Glossary.open(); return; }
+    if (el.hasAttribute('data-box')) { Memo.openBox(); return; }
+    if (el.dataset.memoShow) { Memo.show(el.dataset.memoShow); return; }
     if (el.dataset.group) { openGroup = openGroup === el.dataset.group ? null : el.dataset.group; openField = null; render(); }
     else if (el.dataset.field) Field.open(el.dataset.field);
     else if (el.dataset.add) askAdd(el.dataset.add);
