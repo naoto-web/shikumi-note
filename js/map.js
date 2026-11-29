@@ -1,5 +1,5 @@
 // map.js — 🗺業界＝業界マップ（形が「マップ」のお題）だけの一覧。調べものとしてすぐ引けるように別タブにしてある
-// 上の切り替えで「🏢 会社一覧」（kaisha.js・マップの表の会社を全業界ぶん集めたもの）も出せる
+// 上の切り替えで「📊 業界くらべ」（hikaku.js・業界どうしを比べる表）と「🏢 会社一覧」（kaisha.js・マップの表の会社を全業界ぶん集めたもの）も出せる
 var MapTab = (function () {
   var sub = 'map';
 
@@ -19,14 +19,16 @@ var MapTab = (function () {
   function render() {
     var head = '<div class="seg subtabs">' +
       '<button data-sub="map"' + (sub === 'map' ? ' class="on"' : '') + '>🗺 業界マップ</button>' +
+      '<button data-sub="hikaku"' + (sub === 'hikaku' ? ' class="on"' : '') + '>📊 業界くらべ</button>' +
       '<button data-sub="kaisha"' + (sub === 'kaisha' ? ' class="on"' : '') + '>🏢 会社一覧</button></div>';
-    document.getElementById('mapBody').innerHTML = head + (sub === 'kaisha' ? Kaisha.html() : mapHtml());
+    document.getElementById('mapBody').innerHTML = head + (sub === 'kaisha' ? Kaisha.html() : sub === 'hikaku' ? Hikaku.html() : mapHtml());
   }
 
   document.getElementById('mapBody').addEventListener('click', function (e) {
     var s = e.target.closest('[data-sub]');
     if (s) { sub = s.dataset.sub; render(); return; }
     if (sub === 'kaisha' && Kaisha.click(e)) return;
+    if (sub === 'hikaku' && Hikaku.click(e)) return;
     var el = e.target.closest('[data-id]');
     if (el) Note.open(el.dataset.id);
   });
