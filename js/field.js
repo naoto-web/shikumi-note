@@ -21,6 +21,8 @@ var Field = (function () {
     setView(true);
     window.scrollTo(0, 0);
     render();
+    // メモだけのテーマ（お題が無い）は、GASに聞くものが無い
+    if (!Store.topics.some(function (t) { return t.f === name; })) { data = { order: [], matome: null, notes: [] }; render(); return; }
     API.call('field', { bunya: name }).then(function (res) {
       if (cur !== name) return;
       data = res;
@@ -76,8 +78,11 @@ var Field = (function () {
     var allOpen = topics.filter(function (t) { return t.has; }).every(function (t) { return opened[t.id]; });
     var h = '<button class="btn sub small" data-back>← ノート帳へ</button>' +
       '<h2 class="f-title">' + UI.esc(cur) + '</h2>' +
-      '<p class="info">届いている ' + c.has + '本／全 ' + c.total + '本・読んだ ' + c.read + '本</p>' +
-      (data ? matomeHtml() : '<p class="info">読み込んでいます…</p>');
+      // お題が無い＝自分のメモだけのテーマ（11/30〜）。ノートの数とまとめの枠は出さない
+      (c.total ? '<p class="info">届いている ' + c.has + '本／全 ' + c.total + '本・読んだ ' + c.read + '本</p>' +
+        (data ? matomeHtml() : '<p class="info">読み込んでいます…</p>') : '<p class="info">自分のメモから生まれたテーマです。</p>') +
+      Memo.fieldHtml(cur);
+    if (c.total && Memo.fieldHtml(cur)) h += '<h3 class="mc-title">📄 クロコのノート</h3>';
     if (c.has) h += '<button class="btn sub small" data-all>' + (allOpen ? '全部とじる' : '全部ひらいて通して読む') + '</button>';
     h += '<div class="chapter">' + topics.map(function (t, i) {
       var n = Store.notes[t.id];
@@ -88,7 +93,7 @@ var Field = (function () {
       return '<div class="art' + (isOpen ? ' open' : '') + '"><button class="art-head" data-toggle="' + UI.esc(t.id) + '"><span class="no">' + (i + 1) + '</span><span class="name">' + UI.esc(t.title) + '</span><span class="ic">' + UI.topicIcon(t) + '</span></button>' +
         (isOpen ? '<div class="art-body">' + Note.bodyHtml(n) + '<button class="btn sub small" data-sheet="' + UI.esc(t.id) + '">印を付ける・メモを書く</button></div>' : '') + '</div>';
     }).join('') + '</div>';
-    h += '<div class="addrow2"><button class="btn sub small" data-add="' + UI.esc(cur) + '">＋ この分野にお題を足す</button></div>';
+    if (c.total) h += '<div class="addrow2"><button class="btn sub small" data-add="' + UI.esc(cur) + '">＋ この分野にお題を足す</button></div>';
     document.getElementById('fieldBody').innerHTML = h;
   }
 
@@ -96,6 +101,7 @@ var Field = (function () {
     var el = e.target.closest('button');
     if (!el) return;
     if (el.hasAttribute('data-back')) close();
+    else if (el.dataset.memoEdit) Memo.openEdit(el.dataset.memoEdit);
     else if (el.hasAttribute('data-all')) {
       var topics = topicsInOrder().filter(function (t) { return t.has; });
       var allOpen = topics.every(function (t) { return opened[t.id]; });
