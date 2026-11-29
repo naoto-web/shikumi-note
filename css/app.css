@@ -158,6 +158,8 @@ textarea { width: 100%; min-height: 70px; resize: vertical; }
 .co .fig b { display: block; line-height: 1.4; }
 .co .fig.neg b { color: var(--ng); }
 .co .fig.na b { color: var(--fg-faint); font-weight: 400; }
+/* 📊業界くらべ（hikaku.js）＝大きさの種類の札 */
+.kind { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 0 5px; margin-right: 5px; line-height: 1.5; }
 /* 分野のページ（まとめ＋章として読む） */
 .f-title { font-size: 20px; margin: 10px 0 2px; line-height: 1.4; }
 .matome { background: var(--lead); border: 1px solid var(--lead-line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
