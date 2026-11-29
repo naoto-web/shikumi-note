@@ -187,5 +187,5 @@ var Kaisha = (function () {
     MapTab.render();
   }
 
-  return { html: html, click: click, change: change };
+  return { html: html, click: click, change: change, yen: yen, pct: pct };
 })();
