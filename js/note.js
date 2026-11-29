@@ -52,7 +52,8 @@ var Note = (function () {
   function marksHtml(n) {
     function b(mark, label) { return '<button data-mark="' + mark + '"' + (n.mark === mark ? ' class="on"' : '') + '>' + label + '</button>'; }
     return '<div class="marks">' + b('わかった', '✅ わかった') + b('もっと知りたい', '🔍 もっと知りたい') + b('興味なし', '🙅 興味なし') + '</div>' +
-      (n.mark === 'もっと知りたい' && n.hito ? '<div class="hito-line">知りたいこと：' + UI.esc(n.hito) + '</div>' : '') +
+      (n.mark === 'もっと知りたい' ? '<div class="hito-line">' + (n.hito ? '知りたいこと：' + UI.esc(n.hito) : '🔍 もっと知りたい') +
+        '<span class="mine-tag' + (n.fukaDone ? ' done' : '') + '">' + (n.fukaDone ? '✅ 本文に反映済み（' + UI.esc(String(n.fukaAt || '').substring(5, 10).replace('-', '/')) + '）' : '順番に、朝クロコが本文に組み込みます') + '</span></div>' : '') +
       '<div class="hito-box" id="hitoBox" hidden><textarea id="hitoText" placeholder="どこが知りたい？（書かなくてもOK）"></textarea><button class="btn" data-hito-send>これで入れる</button></div>' +
       '<details class="mine-box"><summary>✍️ 自分のメモを書く</summary><textarea id="mineText" placeholder="ほかで知ったこと、自分の言葉でのまとめ、気づいたこと">' + UI.esc(n.mine || '') + '</textarea>' +
       '<button class="btn sub" data-mine-save>メモを保存</button><p class="info">書いたメモは、次の朝にクロコがノートの本文に組み込みます（疑問を書けば、調べて答えを足します）。書いたメモ自体も下に残ります。</p></details>';
@@ -93,17 +94,19 @@ var Note = (function () {
     var n = cur;
     if (!n) return;
     var t = Store.byId[n.id];
-    var before = { mark: n.mark, hito: n.hito };
+    var before = { mark: n.mark, hito: n.hito, fukaDone: n.fukaDone, fuka: t ? t.fuka : false };
     n.mark = mark; n.hito = hito || '';
-    if (t) { t.mark = mark; t.hito = n.hito; }
+    // 印を付け直したら、また順番待ち（サーバーも同じ判定＝印の日時より新しい組み込みだけ数える）
+    n.fukaDone = false;
+    if (t) { t.mark = mark; t.hito = n.hito; t.fuka = false; }
     Store.home = Store.home.filter(function (x) { return x.id !== n.id; });
     if (!mark && !n.review) Store.home.unshift(n);
     UI.closeSheet();
     Main.render();
     UI.toast(mark ? '「' + mark + '」に入れました' : '印を外しました');
     API.call('mark', { id: n.id, mark: mark, hito: n.hito }).catch(function (err) {
-      n.mark = before.mark; n.hito = before.hito;
-      if (t) { t.mark = before.mark; t.hito = before.hito; }
+      n.mark = before.mark; n.hito = before.hito; n.fukaDone = before.fukaDone;
+      if (t) { t.mark = before.mark; t.hito = before.hito; t.fuka = before.fuka; }
       UI.toast('入れられませんでした：' + err.message);
       Main.reload();
     });
