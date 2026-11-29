@@ -18,6 +18,17 @@ var Memo = (function () {
   }
   function okUrl(u) { return /^https?:\/\//.test(u || ''); }
 
+  // 疑問のメモ＝毎朝の調べて書く役に回してある（11/30〜）。答えがノートに入ったら「書きました」に変わる
+  //   kind 深掘り＝つながるノートの本文に足す（1日2本までの順番待ち）／お題＝新しいノートとして書く（次の回で先に）
+  function shiraHtml(m) {
+    var s = m.shira;
+    var t = s && Store.byId[s.id];
+    if (!t) return '';
+    var done = s.kind === '深掘り' ? t.fuka : t.has;
+    return '<div class="mc-lb">' + (done ? '✅ 調べて、ノートに書きました' : '🔍 調べて、ノートに書きます（' + (s.kind === '深掘り' ? '順番待ち・1日2本まで' : '次の朝の回で先に書く') + '）') + '</div>' +
+      '<div class="mc-links"><button data-link="' + esc(s.id) + '">' + esc(t.title) + '</button></div>';
+  }
+
   // メモ1枚。opt.where＝テーマの名前も出す（メモ箱・検索から開いたとき）
   function cardHtml(m, opt) {
     opt = opt || {};
@@ -37,6 +48,7 @@ var Memo = (function () {
       (links.length ? '<div class="mc-lb">つながるノート</div><div class="mc-links">' + links.map(function (id) {
         return '<button data-link="' + esc(id) + '">' + esc(Store.byId[id].title) + '</button>';
       }).join('') + '</div>' : '') +
+      shiraHtml(m) +
       '<div class="mc-foot"><button class="btn sub small" data-memo-edit="' + esc(m.id) + '">直す</button></div></div>';
   }
 
