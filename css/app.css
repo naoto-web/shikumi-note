@@ -275,3 +275,29 @@ button.art { flex-direction: row; padding: 11px 14px; }
 details summary { padding: 8px 0; font-weight: 700; cursor: pointer; }
 
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); background: #2b2d33; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 13px; z-index: 20; max-width: 90vw; text-align: center; }
+
+/* 📝自分のメモ（memo.js・11/30） */
+.fab { position: fixed; right: max(16px, calc(50% - 344px)); bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 16px); z-index: 7;
+  width: 54px; height: 54px; border-radius: 999px; border: 1px solid var(--btn-line); background: var(--btn); color: var(--on-btn); font-size: 28px; font-weight: 700; line-height: 1; box-shadow: 0 3px 10px rgba(60, 50, 30, .28); }
+.fab:active { transform: scale(.94); }
+input[type=url] { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 9px 11px; }
+.memo-in { min-height: 150px; margin-bottom: 8px; }
+.memo-url, .memo-sel { width: 100%; margin-bottom: 8px; }
+.memo-del { margin-top: 8px; color: var(--ng); }
+.mc-title { font-size: 14px; margin: 16px 2px 8px; }
+.mcard { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--more); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+.mcard.wait { border-left-color: var(--line); background: var(--sunk); }
+.mc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--fg-dim); }
+.mc-where { border: 1px solid var(--line); background: var(--sunk); border-radius: 999px; padding: 1px 9px; font-size: 12px; color: var(--more); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-src { font-size: 13px; margin-top: 4px; word-break: break-word; }
+.mc-src a { color: var(--more); }
+.mc-lb { font-size: 11.5px; font-weight: 700; color: var(--fg-faint); margin-top: 8px; }
+.mc-text { font-size: 15.5px; font-weight: 600; white-space: pre-wrap; word-break: break-word; }
+.mcard.wait .mc-text { font-weight: 400; margin-top: 4px; }
+.mc-wait { font-size: 12px; color: var(--fg-dim); margin-top: 6px; }
+.mc-hosoku { font-size: 14px; color: var(--fg-dim); white-space: pre-wrap; word-break: break-word; }
+.mc-links { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.mc-links button { text-align: left; border: 1px solid var(--line); background: var(--sunk); border-radius: 10px; padding: 7px 10px; font-size: 13.5px; }
+.mc-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+/* PCの広い画面では、書く欄を大きく */
+@media (min-width: 700px) { .memo-in { min-height: 260px; } }
