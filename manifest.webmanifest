@@ -1,7 +1,7 @@
 {
   "id": "/shikumi-note/",
-  "name": "仕組みノート",
-  "short_name": "仕組みノート",
+  "name": "まとめノート",
+  "short_name": "まとめノート",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
