@@ -91,7 +91,7 @@ var UI = (function () {
 
 // 画面全体で持つデータ。GAS の init の結果をここに入れて、各タブはここから描く
 var Store = (function () {
-  var s = { terms: [], termMap: {}, termsByLen: [], topics: [], byId: {}, groups: [], home: [], review: null, settings: { honsu: 3, honsen: [], off: [] }, notes: {}, today: '' };
+  var s = { memos: [], terms: [], termMap: {}, termsByLen: [], topics: [], byId: {}, groups: [], home: [], review: null, settings: { honsu: 3, honsen: [], off: [] }, notes: {}, today: '' };
 
   // GASからは [id, まとまり, 分野, お題, 形, 印, ノートあり, 先に読みたい, ひとこと, 深掘りメモあり] の並びで届く
   function toTopic(a) {
@@ -110,6 +110,21 @@ var Store = (function () {
       if (!f) { f = g.fmap[t.f] = { name: t.f, topics: [] }; g.fields.push(f); }
       f.topics.push(t);
     });
+    // 📝自分のメモ（11/30〜）＝整理が済んだメモをテーマ（分野）に数える。お題が無い分野は、メモだけのテーマとして足す
+    var fmapAll = {};
+    s.groups.forEach(function (g) { g.fields.forEach(function (f) { f.memoN = 0; fmapAll[f.name] = f; }); });
+    (s.memos || []).forEach(function (m) {
+      if (!m.done || !m.f) return;
+      var f = fmapAll[m.f];
+      if (!f) {
+        var gname = m.g || '自分のテーマ';
+        var g = gmap[gname];
+        if (!g) { g = gmap[gname] = { name: gname, fields: [], fmap: {} }; s.groups.push(g); }
+        f = g.fmap[m.f] = fmapAll[m.f] = { name: m.f, topics: [], memoN: 0 };
+        g.fields.push(f);
+      }
+      f.memoN++;
+    });
   }
 
   function set(res) {
@@ -127,6 +142,8 @@ var Store = (function () {
     s.termMap = {};
     s.terms.forEach(function (t) { s.termMap[t.w] = t; });
     s.termsByLen = s.terms.map(function (t) { return t.w; }).sort(function (a, b) { return b.length - a.length; });
+    // 📝自分のメモ＝[{id, at, from, title, url, g, f, text, hosoku, links, done}]（新しい順・memo.js）
+    s.memos = res.memos || [];
     s.notes = {};
     s.home.forEach(function (n) { s.notes[n.id] = n; });
     if (s.review) s.notes[s.review.id] = s.review;
@@ -145,6 +162,7 @@ var Store = (function () {
   }
 
   s.set = set;
+  s.rebuild = rebuild;
   s.addTopic = addTopic;
   s.count = count;
   return s;
