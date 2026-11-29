@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f3f2ee">
-<title>仕組みノート</title>
+<title>まとめノート</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="仕組みノート">
+<meta name="apple-mobile-web-app-title" content="まとめノート">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <header class="top">
-  <h1 id="pageTitle">仕組みノート</h1>
+  <h1 id="pageTitle">まとめノート</h1>
   <button id="reloadBtn" class="icon-btn" aria-label="読み直す">↻</button>
 </header>
 
@@ -51,6 +51,9 @@
   <button data-tab="settings"><span>⚙️</span>設定</button>
 </nav>
 
+<!-- 📝メモを入れる（memo.js・11/30）＝どの画面でも右下に出る -->
+<button id="fab" class="fab" aria-label="メモを入れる">＋</button>
+
 <div id="sheetBack" class="sheet-back" hidden></div>
 <div id="sheet" class="sheet" hidden></div>
 <div id="termPop" class="term-pop" hidden></div>
@@ -63,6 +66,7 @@
 <script src="js/home.js"></script>
 <script src="js/field.js"></script>
 <script src="js/glossary.js"></script>
+<script src="js/memo.js"></script>
 <script src="js/list.js"></script>
 <script src="js/kaisha.js"></script>
 <script src="js/hikaku.js"></script>
